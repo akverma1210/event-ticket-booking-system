@@ -221,7 +221,7 @@ describe('Event Ticket Booking Frontend', () => {
     await user.click(screen.getByRole('button', { name: /yes, cancel booking/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/cancelled/i)).toBeInTheDocument();
+      expect(screen.getByText(/^cancelled$/i)).toBeInTheDocument();
     });
   });
 
@@ -275,7 +275,7 @@ describe('Event Ticket Booking Frontend', () => {
     await user.click(screen.getByRole('button', { name: /confirm add seats/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/60/)).toBeInTheDocument();
+      expect(screen.getByText('60')).toBeInTheDocument();
     });
   });
 });
