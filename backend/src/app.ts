@@ -3,12 +3,16 @@ import cors from 'cors';
 import express, { Express } from 'express';
 import helmet from 'helmet';
 import { AuthController } from './controllers/authController';
+import { EventController } from './controllers/eventController';
 import { AppDatabase } from './db/database';
-import { createAuthenticateMiddleware } from './middleware/authMiddleware';
+import { createAuthenticateMiddleware, requireAdmin } from './middleware/authMiddleware';
 import { errorHandler } from './middleware/errorHandler';
+import { SqliteEventRepository } from './repositories/eventRepository';
 import { SqliteUserRepository } from './repositories/userRepository';
 import { createAuthRouter } from './routes/authRoutes';
+import { createEventRouter } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { EventService } from './services/eventService';
 import { AppConfig } from './types';
 
 export interface AppInstance {
@@ -30,11 +34,13 @@ export function createApp(config: AppConfig = {}): AppInstance {
 
   const database = new AppDatabase(dbPath);
   const userRepository = new SqliteUserRepository(database.db);
+  const eventRepository = new SqliteEventRepository(database.db);
   const authService = new AuthService(userRepository, {
     jwtSecret,
     jwtExpiresIn,
     adminSecret,
   });
+  const eventService = new EventService(eventRepository);
 
   if (config.seedAdmin !== false) {
     const adminEmail = config.adminEmail ?? process.env.ADMIN_EMAIL ?? 'admin@eventbook.com';
@@ -45,6 +51,7 @@ export function createApp(config: AppConfig = {}): AppInstance {
 
   const authenticate = createAuthenticateMiddleware(authService);
   const authController = new AuthController(authService);
+  const eventController = new EventController(eventService);
 
   const app = express();
   app.use(helmet());
@@ -56,11 +63,7 @@ export function createApp(config: AppConfig = {}): AppInstance {
   });
 
   app.use('/api/auth', createAuthRouter(authController));
-
-  // Protected event routes (placeholder until events TDD cycle)
-  app.get('/api/events', authenticate, (_req, res) => {
-    res.json({ events: [] });
-  });
+  app.use('/api/events', createEventRouter(eventController, authenticate, requireAdmin));
 
   app.use(errorHandler);
 
