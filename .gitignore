@@ -6,6 +6,7 @@ node_modules/
 dist/
 build/
 **/dist/
+*.tsbuildinfo
 
 # Environment & Database files
 .env
