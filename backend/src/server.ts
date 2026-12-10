@@ -2,7 +2,7 @@ import 'dotenv/config';
 import { createApp } from './app';
 import { seedSampleEventsIfEmpty } from './db/seedEvents';
 
-const port = Number(process.env.PORT ?? 5000);
+const port = Number(process.env.PORT ?? 5001);
 const instance = createApp();
 
 if (process.env.SEED_SAMPLE_EVENTS !== 'false') {
