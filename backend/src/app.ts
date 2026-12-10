@@ -3,15 +3,19 @@ import cors from 'cors';
 import express, { Express } from 'express';
 import helmet from 'helmet';
 import { AuthController } from './controllers/authController';
+import { BookingController } from './controllers/bookingController';
 import { EventController } from './controllers/eventController';
 import { AppDatabase } from './db/database';
 import { createAuthenticateMiddleware, requireAdmin } from './middleware/authMiddleware';
 import { errorHandler } from './middleware/errorHandler';
+import { SqliteBookingRepository } from './repositories/bookingRepository';
 import { SqliteEventRepository } from './repositories/eventRepository';
 import { SqliteUserRepository } from './repositories/userRepository';
 import { createAuthRouter } from './routes/authRoutes';
+import { createBookingRouter } from './routes/bookingRoutes';
 import { createEventRouter } from './routes/eventRoutes';
 import { AuthService } from './services/authService';
+import { BookingService } from './services/bookingService';
 import { EventService } from './services/eventService';
 import { AppConfig } from './types';
 
@@ -35,12 +39,14 @@ export function createApp(config: AppConfig = {}): AppInstance {
   const database = new AppDatabase(dbPath);
   const userRepository = new SqliteUserRepository(database.db);
   const eventRepository = new SqliteEventRepository(database.db);
+  const bookingRepository = new SqliteBookingRepository(database.db);
   const authService = new AuthService(userRepository, {
     jwtSecret,
     jwtExpiresIn,
     adminSecret,
   });
   const eventService = new EventService(eventRepository);
+  const bookingService = new BookingService(database, bookingRepository, eventRepository);
 
   if (config.seedAdmin !== false) {
     const adminEmail = config.adminEmail ?? process.env.ADMIN_EMAIL ?? 'admin@eventbook.com';
@@ -52,6 +58,7 @@ export function createApp(config: AppConfig = {}): AppInstance {
   const authenticate = createAuthenticateMiddleware(authService);
   const authController = new AuthController(authService);
   const eventController = new EventController(eventService);
+  const bookingController = new BookingController(bookingService);
 
   const app = express();
   app.use(helmet());
@@ -63,7 +70,11 @@ export function createApp(config: AppConfig = {}): AppInstance {
   });
 
   app.use('/api/auth', createAuthRouter(authController));
-  app.use('/api/events', createEventRouter(eventController, authenticate, requireAdmin));
+  app.use(
+    '/api/events',
+    createEventRouter(eventController, bookingController, authenticate, requireAdmin)
+  );
+  app.use('/api/bookings', createBookingRouter(bookingController, authenticate));
 
   app.use(errorHandler);
 

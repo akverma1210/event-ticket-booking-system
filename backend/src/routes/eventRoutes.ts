@@ -1,8 +1,10 @@
 import { RequestHandler, Router } from 'express';
+import { BookingController } from '../controllers/bookingController';
 import { EventController } from '../controllers/eventController';
 
 export function createEventRouter(
   controller: EventController,
+  bookingController: BookingController,
   authenticate: RequestHandler,
   requireAdmin: RequestHandler
 ): Router {
@@ -16,6 +18,7 @@ export function createEventRouter(
   router.put('/:id', requireAdmin, controller.update);
   router.delete('/:id', requireAdmin, controller.remove);
   router.post('/:id/add-seats', requireAdmin, controller.addSeats);
+  router.post('/:id/book', bookingController.book);
 
   return router;
 }

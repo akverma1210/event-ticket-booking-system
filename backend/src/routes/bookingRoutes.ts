@@ -1,0 +1,15 @@
+import { RequestHandler, Router } from 'express';
+import { BookingController } from '../controllers/bookingController';
+
+export function createBookingRouter(
+  controller: BookingController,
+  authenticate: RequestHandler
+): Router {
+  const router = Router();
+  router.use(authenticate);
+
+  router.get('/me', controller.myBookings);
+  router.post('/:id/cancel', controller.cancel);
+
+  return router;
+}
