@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+build/
+**/dist/
+
+# Environment & Database files
+.env
+*.db
+*.db-shm
+*.db-wal
+backend/data/
+
+# Coverage & test artifacts
+coverage/
+**/coverage/
+.vitest/
+
+# OS & Editor
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+
+# Git bundle
+*.bundle
