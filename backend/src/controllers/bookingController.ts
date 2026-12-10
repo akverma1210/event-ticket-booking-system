@@ -1,16 +1,8 @@
 import { NextFunction, Response } from 'express';
 import { BookingService } from '../services/bookingService';
 import { AuthenticatedRequest } from '../types';
-import { UnauthorizedError, ValidationError } from '../utils/errors';
-
-function parsePositiveId(rawId: string | string[], label: string): number {
-  const value = Array.isArray(rawId) ? rawId[0] : rawId;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new ValidationError(`Invalid ${label}`);
-  }
-  return parsed;
-}
+import { UnauthorizedError } from '../utils/errors';
+import { parsePositiveId } from '../utils/validators';
 
 export class BookingController {
   constructor(private readonly bookingService: BookingService) {}

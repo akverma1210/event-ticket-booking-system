@@ -53,3 +53,12 @@ export function validateIsoDateTime(value: unknown, fieldName = 'dateTime'): str
   }
   return parsed.toISOString();
 }
+
+export function parsePositiveId(rawId: string | string[], label: string): number {
+  const value = Array.isArray(rawId) ? rawId[0] : rawId;
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new ValidationError(`Invalid ${label}`);
+  }
+  return parsed;
+}

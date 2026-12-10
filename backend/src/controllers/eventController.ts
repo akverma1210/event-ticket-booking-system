@@ -1,15 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { EventService } from '../services/eventService';
-import { ValidationError } from '../utils/errors';
-
-function parseEventId(rawId: string | string[]): number {
-  const value = Array.isArray(rawId) ? rawId[0] : rawId;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < 1) {
-    throw new ValidationError('Invalid event ID');
-  }
-  return parsed;
-}
+import { parsePositiveId } from '../utils/validators';
 
 export class EventController {
   constructor(private readonly eventService: EventService) {}
@@ -53,7 +44,7 @@ export class EventController {
 
   public update = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = parseEventId(req.params.id);
+      const id = parsePositiveId(req.params.id, 'event ID');
       const event = this.eventService.updateEvent(id, req.body ?? {});
       res.status(200).json({ event });
     } catch (error) {
@@ -63,7 +54,7 @@ export class EventController {
 
   public remove = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = parseEventId(req.params.id);
+      const id = parsePositiveId(req.params.id, 'event ID');
       this.eventService.deleteEvent(id);
       res.status(200).json({ message: 'Event deleted successfully' });
     } catch (error) {
@@ -73,7 +64,7 @@ export class EventController {
 
   public addSeats = (req: Request, res: Response, next: NextFunction): void => {
     try {
-      const id = parseEventId(req.params.id);
+      const id = parsePositiveId(req.params.id, 'event ID');
       const event = this.eventService.addSeats(id, req.body?.seats);
       res.status(200).json({ event });
     } catch (error) {
