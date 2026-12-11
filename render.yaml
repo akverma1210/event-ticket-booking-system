@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: stagepass-event-booking
+    runtime: node
+    plan: free
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 24.0.0
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@eventbook.com
+      - key: ADMIN_PASSWORD
+        value: Admin@1234
+      - key: ADMIN_NAME
+        value: System Admin

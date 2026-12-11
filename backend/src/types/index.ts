@@ -66,4 +66,5 @@ export interface AppConfig {
   adminName?: string;
   adminSecret?: string;
   seedAdmin?: boolean;
+  staticDir?: string;
 }

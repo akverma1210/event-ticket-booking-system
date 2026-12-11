@@ -105,14 +105,21 @@ npm run dev
 ```
 The Vite dev server starts on **`http://localhost:5173`** and proxies `/api/*` requests to `http://localhost:5001`.
 
-### 3. Production Build
+### 3. Single-Service Production Build & Deploy (Render)
+From the repository root, the backend serves the built React SPA (`frontend/dist`) automatically:
 ```bash
-# Backend
-cd backend && npm run build && npm start
-
-# Frontend
-cd frontend && npm run build && npm run preview
+npm run build   # Installs & builds both backend (tsc) and frontend (vite build)
+npm start       # Starts Express API + serves frontend SPA on $PORT (default 5001)
 ```
+
+To deploy live on **Render** using the included [`render.yaml`](./render.yaml):
+1. Push this repository to GitHub.
+2. In the [Render Dashboard](https://dashboard.render.com), click **New + -> Blueprint** (or **Web Service**), connect `akverma1210/event-ticket-booking-system`, and confirm:
+   - **Build Command:** `npm run build`
+   - **Start Command:** `npm start`
+   - **Health Check Path:** `/api/health`
+   - **Node Version:** `24.0.0` (configured via `.node-version` & `render.yaml`)
+3. Render provisions a live `https://<service-name>.onrender.com` URL serving both the API and the React frontend together.
 
 ---
 
@@ -160,16 +167,17 @@ cd frontend && npm run build && npm run preview
 
 ### Backend Test Suite (`cd backend && npm run test:coverage`)
 - **Test Runner:** Vitest v2.1.9 + Supertest (each test suite uses an isolated file-backed SQLite database in `os.tmpdir()`, never `:memory:`)
-- **Result:** **3 test files passed, 28 / 28 tests passed (0 failed)**
+- **Result:** **4 test files passed, 30 / 30 tests passed (0 failed)**
 
 | Suite | Tests | Scope Covered |
 | :--- | :---: | :--- |
 | `tests/auth.test.ts` | 10 | Registration, case-insensitive duplicate email 409, validation 400, admin escalation block 403, admin secret registration, login, seeded admin login, JWT middleware 401 |
 | `tests/events.test.ts` | 10 | Admin event creation, RBAC 403, duplicate `eventCode` 409, invalid inputs 400, chronological upcoming listing excluding past events, search by name/venue/category/price/date range, update + collision 409, delete, add-seats |
 | `tests/bookings.test.ts` | 8 | Transactional booking + seat decrement, booking-time price lock, invalid ticket rejection without seat mutation, over-capacity rejection, past event block, `/api/bookings/me` isolation, owner-only cancel + seat restoration + double-cancel prevention, started-event cancel block |
+| `tests/spa.test.ts` | 2 | JSON 404 for unknown `/api/*` endpoints and static SPA fallback serving `index.html` on `/` and client-side routes |
 
 **V8 Code Coverage Summary:**
-- **All files:** `86.35%` Statements | `79.51%` Branches | `97.64%` Functions | `86.35%` Lines
+- **All files:** `86.53%` Statements | `81.42%` Branches | `97.64%` Functions | `86.53%` Lines
 - `src/routes/`: `100%` Statements | `100%` Branches | `100%` Functions
 - `src/repositories/`: `94.97%` Statements | `95.23%` Functions
 - `src/services/`: `90.64%` Statements | `100%` Functions

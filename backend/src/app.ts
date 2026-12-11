@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import cors from 'cors';
 import express, { Express } from 'express';
@@ -75,6 +76,22 @@ export function createApp(config: AppConfig = {}): AppInstance {
     createEventRouter(eventController, bookingController, authenticate, requireAdmin)
   );
   app.use('/api/bookings', createBookingRouter(bookingController, authenticate));
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found' });
+  });
+
+  const resolvedStaticDir =
+    config.staticDir ??
+    process.env.STATIC_DIR ??
+    path.resolve(__dirname, '..', '..', 'frontend', 'dist');
+
+  if (resolvedStaticDir && fs.existsSync(path.join(resolvedStaticDir, 'index.html'))) {
+    app.use(express.static(resolvedStaticDir));
+    app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+      res.sendFile(path.join(resolvedStaticDir, 'index.html'));
+    });
+  }
 
   app.use(errorHandler);
 
